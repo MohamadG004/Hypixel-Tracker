@@ -66,12 +66,12 @@ export function BuildBattleStatsComponent({ stats }: { stats: BuildBattleStats }
         <div className="inline-flex items-center gap-2 rounded-xl border px-4 py-2"
           style={{ borderColor: 'rgba(180,83,9,0.2)', background: 'rgba(180,83,9,0.07)' }}>
             <Image 
-                        src="/assets/icons/crafting.png" 
-                        alt="Build Battle" 
-                        width={16} 
-                        height={16}
-                        style={{ objectFit: 'contain' }}
-                      />
+              src="/assets/icons/crafting.png" 
+              alt="Build Battle" 
+              width={16} 
+              height={16}
+              style={{ objectFit: 'contain' }}
+            />
           <span className="font-mono text-sm font-bold" style={{ color: 'var(--amber)' }}>
             {title} · {formatNumber(score)} Score · Build Battle
           </span>
