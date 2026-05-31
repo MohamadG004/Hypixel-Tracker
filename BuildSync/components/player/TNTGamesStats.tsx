@@ -1,6 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import Image from 'next/image';
 import { Trophy, Skull, Timer, Coins, Target, Zap } from 'lucide-react';
 import { StatCard } from '@/components/ui/StatCard';
 import { formatNumber, formatRatio } from '@/lib/utils';
@@ -46,8 +47,15 @@ export function TNTGamesStatsComponent({ stats }: { stats: TNTGamesStats }) {
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex items-center gap-3">
         <div className="inline-flex items-center gap-2 rounded-xl border px-4 py-2"
           style={{ borderColor: 'rgba(239,68,68,0.2)', background: 'rgba(239,68,68,0.07)' }}>
+            <Image 
+              src="/assets/icons/TNT.png" 
+              alt="TNT Games" 
+              width={16} 
+              height={16}
+              style={{ objectFit: 'contain' }}
+            />
           <span className="font-mono text-sm font-bold" style={{ color: '#ef4444' }}>
-            💥 TNT Games
+            TNT Games
           </span>
         </div>
         <span className="text-sm text-slate-400">{formatNumber(coins)} coins</span>
