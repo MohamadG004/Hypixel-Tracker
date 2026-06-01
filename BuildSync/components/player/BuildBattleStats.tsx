@@ -29,8 +29,56 @@ const BUILD_BATTLE_TITLES = [
   { min: 0,       label: 'Rookie' },
 ] as const;
 
+const BUILD_BATTLE_TITLE_COLORS = {
+  Rookie: '#FFFFFF',
+  Untrained: '#AAAAAA',
+  Amateur: '#555555',
+  Prospect: '#55FF55',
+  Apprentice: '#00AA00',
+  Experienced: '#55FFFF',
+  Seasoned: '#00AAAA',
+  Trained: '#5555FF',
+  Skilled: '#0000AA',
+  Talented: '#AA00AA',
+  Professional: '#FF55FF',
+  Artisan: '#FF5555',
+  Expert: '#AA0000',
+  Master: '#FFAA00',
+  Legend: '#55FF55',
+  Grandmaster: '#55FFFF',
+  Celestial: '#FF55FF',
+  Divine: '#FF5555',
+  Ascended: '#FFAA00',
+} as const;
+
 function getBuildBattleTitle(score: number): string {
   return BUILD_BATTLE_TITLES.find(t => score >= t.min)?.label ?? 'Rookie';
+}
+
+function hexToRgba(hex: string, alpha = 1): string {
+  const normalized = hex.replace('#', '');
+  const bigint = parseInt(normalized, 16);
+  const r = (bigint >> 16) & 255;
+  const g = (bigint >> 8) & 255;
+  const b = bigint & 255;
+
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+function getBuildBattleTitleColor(title: string): string {
+  return BUILD_BATTLE_TITLE_COLORS[title as keyof typeof BUILD_BATTLE_TITLE_COLORS] ?? '#FFFFFF';
+}
+
+function getBuildBattleBackgroundColor(title: string): string {
+  return hexToRgba(getBuildBattleTitleColor(title), 0.12);
+}
+
+function getBuildBattleBorderColor(title: string): string {
+  return hexToRgba(getBuildBattleTitleColor(title), 0.22);
+}
+
+function isBuildBattleTitleSpecial(title: string): boolean {
+  return ['Legend', 'Grandmaster', 'Celestial', 'Divine', 'Ascended'].includes(title);
 }
 
 export function BuildBattleStatsComponent({ stats }: { stats: BuildBattleStats }) {
@@ -41,8 +89,18 @@ export function BuildBattleStatsComponent({ stats }: { stats: BuildBattleStats }
   const totalVotes     = stats.total_votes ?? 0;
   const coins          = stats.coins ?? 0;
 
-  const wlr   = parseFloat(formatRatio(wins, gamesPlayed - wins));
-  const title = getBuildBattleTitle(score);
+  const wlr          = parseFloat(formatRatio(wins, gamesPlayed - wins));
+  const title        = getBuildBattleTitle(score);
+  const titleColor   = getBuildBattleTitleColor(title);
+  const titleStyle   = {
+    color: titleColor,
+    fontWeight: isBuildBattleTitleSpecial(title) ? 700 : 600,
+    textShadow: isBuildBattleTitleSpecial(title)
+      ? `0 0 10px ${titleColor}`
+      : titleColor === '#FFFFFF'
+      ? '0 0 8px rgba(0,0,0,0.45)'
+      : undefined,
+  };
 
   const cards = [
     { label: 'Wins',             value: abbreviate(wins),                            subValue: `${formatNumber(gamesPlayed)} games played`,          icon: Trophy,   iconColor: 'var(--amber)',   highlight: wins > 100 },
@@ -64,7 +122,7 @@ export function BuildBattleStatsComponent({ stats }: { stats: BuildBattleStats }
     <div className="space-y-5">
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex items-center gap-3">
         <div className="inline-flex items-center gap-2 rounded-xl border px-4 py-2"
-          style={{ borderColor: 'rgba(180,83,9,0.2)', background: 'rgba(180,83,9,0.07)' }}>
+          style={{ borderColor: getBuildBattleBorderColor(title), background: getBuildBattleBackgroundColor(title) }}>
             <Image 
               src="/assets/icons/crafting.png" 
               alt="Build Battle" 
@@ -72,7 +130,7 @@ export function BuildBattleStatsComponent({ stats }: { stats: BuildBattleStats }
               height={16}
               style={{ objectFit: 'contain' }}
             />
-          <span className="font-mono text-sm font-bold" style={{ color: 'var(--amber)' }}>
+          <span className="font-mono text-sm font-bold" style={titleStyle}>
             {title} · {formatNumber(score)} Score · Build Battle
           </span>
         </div>
